@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Petal & Bloom — Flower Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --blush: #f5e6e0;
+    --rose: #c9756a;
+    --rose-dark: #9e4f46;
+    --sage: #8a9e84;
+    --sage-light: #d4e4d0;
+    --cream: #faf7f2;
+    --bark: #3d2e28;
+    --bark-light: #6b4f47;
+    --font-display: 'Cormorant Garamond', serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    color: var(--bark);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(250, 247, 242, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(61,46,40,.08);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 48px; height: 68px;
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 26px; font-weight: 300; letter-spacing: .04em;
+    color: var(--bark); text-decoration: none;
+  }
+  .nav-logo span { color: var(--rose); }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    text-decoration: none; color: var(--bark-light);
+    font-size: 13px; letter-spacing: .08em; text-transform: uppercase;
+    font-weight: 400; transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--rose); }
+  .nav-actions { display: flex; gap: 20px; align-items: center; }
+  .cart-btn {
+    background: var(--rose); color: #fff; border: none; cursor: pointer;
+    padding: 9px 22px; border-radius: 40px; font-family: var(--font-body);
+    font-size: 13px; font-weight: 500; letter-spacing: .04em;
+    transition: background .2s, transform .15s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .cart-btn:hover { background: var(--rose-dark); transform: translateY(-1px); }
+  .cart-count {
+    background: #fff; color: var(--rose); border-radius: 50%;
+    width: 18px; height: 18px; font-size: 11px; font-weight: 500;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid; grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding-top: 68px;
+    background: linear-gradient(135deg, var(--cream) 60%, var(--blush) 100%);
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; right: -80px; top: 50%; transform: translateY(-50%);
+    width: 560px; height: 560px; border-radius: 50%;
+    background: radial-gradient(circle, var(--blush) 0%, transparent 70%);
+    opacity: .6;
+  }
+  .hero-text { padding: 80px 0 80px 80px; position: relative; z-index: 2; }
+  .hero-eyebrow {
+    font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--sage); font-weight: 500; margin-bottom: 20px;
+  }
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: 72px; line-height: 1.05; font-weight: 300;
+    color: var(--bark); margin-bottom: 24px;
+  }
+  .hero-title em { color: var(--rose); font-style: italic; }
+  .hero-sub {
+    font-size: 16px; color: var(--bark-light); max-width: 380px;
+    line-height: 1.8; margin-bottom: 40px;
+  }
+  .hero-btns { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--bark); color: #fff; padding: 14px 36px;
+    border-radius: 40px; text-decoration: none; font-size: 14px;
+    font-weight: 500; letter-spacing: .04em; transition: background .2s, transform .15s;
+    border: none; cursor: pointer; font-family: var(--font-body);
+  }
+  .btn-primary:hover { background: var(--rose); transform: translateY(-2px); }
+  .btn-outline {
+    border: 1.5px solid var(--rose); color: var(--rose); padding: 13px 32px;
+    border-radius: 40px; text-decoration: none; font-size: 14px;
+    font-weight: 400; letter-spacing: .04em; transition: all .2s;
+    background: transparent; cursor: pointer; font-family: var(--font-body);
+  }
+  .btn-outline:hover { background: var(--rose); color: #fff; }
+
+  .hero-visual {
+    position: relative; height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-flower-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    padding: 40px 80px 40px 20px;
+    transform: rotate(-3deg);
+    animation: float 6s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%,100% { transform: rotate(-3deg) translateY(0); }
+    50% { transform: rotate(-3deg) translateY(-12px); }
+  }
+  .flower-card-mini {
+    border-radius: 20px; overflow: hidden;
+    aspect-ratio: 3/4; position: relative;
+    box-shadow: 0 12px 40px rgba(61,46,40,.12);
+  }
+  .flower-card-mini:nth-child(2) { margin-top: 40px; }
+  .flower-emoji-bg {
+    width: 100%; height: 100%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; font-size: 64px;
+    position: relative;
+  }
+  .fcard-1 { background: linear-gradient(160deg, #f9e4d8, #f0c9b8); }
+  .fcard-2 { background: linear-gradient(160deg, #d4e8d0, #b8d9b2); }
+  .fcard-3 { background: linear-gradient(160deg, #e8d4e8, #d0b8d9); }
+  .fcard-4 { background: linear-gradient(160deg, #fde8c0, #f9d490); }
+  .fcard-label {
+    font-family: var(--font-display); font-size: 14px;
+    color: var(--bark); margin-top: 8px; font-weight: 400;
+  }
+
+  /* ── MARQUEE STRIP ── */
+  .marquee-strip {
+    background: var(--bark); color: var(--cream);
+    padding: 14px 0; overflow: hidden; white-space: nowrap;
+  }
+  .marquee-inner {
+    display: inline-block;
+    animation: marquee 20s linear infinite;
+  }
+  .marquee-inner span {
+    font-family: var(--font-display); font-size: 18px;
+    font-style: italic; margin: 0 32px; opacity: .85;
+  }
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* ── SECTION ── */
+  section { padding: 96px 80px; }
+  .section-label {
+    font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--sage); font-weight: 500; margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: var(--font-display); font-size: 48px; font-weight: 300;
+    color: var(--bark); line-height: 1.1; margin-bottom: 48px;
+  }
+  .section-title em { color: var(--rose); font-style: italic; }
+
+  /* ── PRODUCTS ── */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 28px;
+  }
+  .product-card {
+    background: #fff; border-radius: 20px;
+    overflow: hidden; transition: transform .3s, box-shadow .3s;
+    cursor: pointer; border: 1px solid rgba(61,46,40,.06);
+  }
+  .product-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 60px rgba(61,46,40,.14);
+  }
+  .product-image {
+    aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+    font-size: 80px; position: relative;
+  }
+  .product-badge {
+    position: absolute; top: 14px; left: 14px;
+    background: var(--rose); color: #fff; font-size: 11px;
+    font-weight: 500; padding: 4px 12px; border-radius: 20px;
+    letter-spacing: .04em;
+  }
+  .wishlist-btn {
+    position: absolute; top: 14px; right: 14px;
+    background: rgba(255,255,255,.85); border: none; cursor: pointer;
+    width: 36px; height: 36px; border-radius: 50%; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .2s, transform .15s;
+  }
+  .wishlist-btn:hover { background: #fff; transform: scale(1.1); }
+  .product-info { padding: 20px 22px 22px; }
+  .product-name {
+    font-family: var(--font-display); font-size: 22px; font-weight: 400;
+    color: var(--bark); margin-bottom: 4px;
+  }
+  .product-desc { font-size: 13px; color: var(--bark-light); margin-bottom: 16px; }
+  .product-footer { display: flex; align-items: center; justify-content: space-between; }
+  .product-price {
+    font-size: 20px; font-weight: 500; color: var(--rose);
+    font-family: var(--font-display);
+  }
+  .add-btn {
+    background: var(--bark); color: #fff; border: none; cursor: pointer;
+    padding: 9px 20px; border-radius: 30px; font-family: var(--font-body);
+    font-size: 13px; font-weight: 400; transition: background .2s, transform .15s;
+  }
+  .add-btn:hover { background: var(--rose); transform: scale(1.04); }
+
+  /* ── CATEGORIES ── */
+  .categories { background: var(--blush); }
+  .cat-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+  }
+  .cat-card {
+    border-radius: 20px; padding: 36px 24px; text-align: center;
+    cursor: pointer; transition: transform .3s, box-shadow .3s;
+    text-decoration: none; display: block;
+  }
+  .cat-card:hover { transform: translateY(-4px); box-shadow: 0 14px 40px rgba(61,46,40,.1); }
+  .cat-icon { font-size: 48px; margin-bottom: 14px; display: block; }
+  .cat-name {
+    font-family: var(--font-display); font-size: 20px; font-weight: 400;
+    color: var(--bark); margin-bottom: 6px;
+  }
+  .cat-count { font-size: 12px; color: var(--bark-light); letter-spacing: .04em; }
+  .cat-1 { background: #fff0eb; }
+  .cat-2 { background: #e8f3e4; }
+  .cat-3 { background: #ede8f5; }
+  .cat-4 { background: #fef4e0; }
+
+  /* ── BANNER ── */
+  .banner {
+    background: var(--sage);
+    display: grid; grid-template-columns: 1fr 1fr;
+    align-items: center; gap: 60px;
+    border-radius: 28px; margin: 0 80px 96px;
+    padding: 64px 72px; overflow: hidden; position: relative;
+  }
+  .banner::after {
+    content: '🌸';
+    position: absolute; right: -20px; bottom: -20px;
+    font-size: 160px; opacity: .15;
+    transform: rotate(25deg);
+  }
+  .banner-tag {
+    font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--sage-light); margin-bottom: 14px;
+  }
+  .banner-title {
+    font-family: var(--font-display); font-size: 42px; font-weight: 300;
+    color: #fff; line-height: 1.15; margin-bottom: 20px;
+  }
+  .banner-sub { color: rgba(255,255,255,.75); font-size: 15px; margin-bottom: 32px; }
+  .btn-white {
+    background: #fff; color: var(--sage); padding: 13px 32px;
+    border-radius: 40px; text-decoration: none; font-size: 14px;
+    font-weight: 500; transition: all .2s; display: inline-block;
+    border: none; cursor: pointer; font-family: var(--font-body);
+  }
+  .btn-white:hover { background: var(--cream); transform: translateY(-2px); }
+  .banner-visual {
+    display: flex; gap: 12px; justify-content: flex-end; position: relative; z-index: 2;
+  }
+  .banner-flower {
+    background: rgba(255,255,255,.15); border-radius: 16px; padding: 24px;
+    font-size: 52px; backdrop-filter: blur(8px); flex: 1;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .3s;
+  }
+  .banner-flower:hover { transform: scale(1.05) rotate(-4deg); }
+
+  /* ── TESTIMONIALS ── */
+  .testimonials { background: var(--cream); }
+  .testimonial-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .testimonial-card {
+    background: #fff; border-radius: 20px; padding: 32px;
+    border: 1px solid rgba(61,46,40,.06);
+    transition: transform .3s;
+  }
+  .testimonial-card:hover { transform: translateY(-4px); }
+  .stars { color: var(--rose); font-size: 16px; margin-bottom: 16px; }
+  .testimonial-text {
+    font-family: var(--font-display); font-size: 18px; font-weight: 300;
+    font-style: italic; color: var(--bark); line-height: 1.6; margin-bottom: 20px;
+  }
+  .reviewer { display: flex; align-items: center; gap: 12px; }
+  .reviewer-avatar {
+    width: 42px; height: 42px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; background: var(--blush);
+  }
+  .reviewer-name { font-weight: 500; font-size: 14px; }
+  .reviewer-location { font-size: 12px; color: var(--bark-light); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--bark); color: rgba(250,247,242,.7);
+    padding: 72px 80px 40px;
+  }
+  .footer-grid {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px;
+    margin-bottom: 56px;
+  }
+  .footer-brand .nav-logo { color: var(--cream); }
+  .footer-brand p { font-size: 14px; line-height: 1.8; margin-top: 16px; max-width: 280px; }
+  .footer-col h4 {
+    font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+    color: rgba(250,247,242,.4); font-weight: 500; margin-bottom: 20px;
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .footer-col a {
+    color: rgba(250,247,242,.65); text-decoration: none; font-size: 14px;
+    transition: color .2s;
+  }
+  .footer-col a:hover { color: var(--blush); }
+  .footer-bottom {
+    border-top: 1px solid rgba(250,247,242,.1);
+    padding-top: 28px; display: flex; justify-content: space-between;
+    font-size: 13px;
+  }
+
+  /* ── CART PANEL ── */
+  .cart-overlay {
+    position: fixed; inset: 0; background: rgba(61,46,40,.4);
+    z-index: 200; opacity: 0; pointer-events: none; transition: opacity .3s;
+  }
+  .cart-overlay.open { opacity: 1; pointer-events: all; }
+  .cart-panel {
+    position: fixed; right: 0; top: 0; bottom: 0; width: 400px;
+    background: var(--cream); z-index: 201;
+    transform: translateX(100%); transition: transform .4s cubic-bezier(.22,1,.36,1);
+    display: flex; flex-direction: column;
+  }
+  .cart-panel.open { transform: translateX(0); }
+  .cart-header {
+    padding: 28px 28px 20px;
+    border-bottom: 1px solid rgba(61,46,40,.1);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cart-title {
+    font-family: var(--font-display); font-size: 26px; font-weight: 300;
+  }
+  .close-btn {
+    background: none; border: none; cursor: pointer; font-size: 22px;
+    color: var(--bark-light); line-height: 1;
+  }
+  .cart-items { flex: 1; overflow-y: auto; padding: 20px 28px; }
+  .cart-empty {
+    text-align: center; padding: 60px 0; color: var(--bark-light);
+  }
+  .cart-empty .empty-icon { font-size: 56px; margin-bottom: 16px; }
+  .cart-item {
+    display: flex; gap: 16px; align-items: center;
+    padding: 16px 0; border-bottom: 1px solid rgba(61,46,40,.07);
+  }
+  .cart-item-icon {
+    width: 64px; height: 64px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; background: var(--blush); flex-shrink: 0;
+  }
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-family: var(--font-display); font-size: 17px; font-weight: 400; }
+  .cart-item-price { color: var(--rose); font-size: 15px; font-weight: 500; }
+  .qty-controls { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+  .qty-btn {
+    width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid rgba(61,46,40,.2);
+    background: none; cursor: pointer; font-size: 16px; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color .2s, background .2s;
+  }
+  .qty-btn:hover { border-color: var(--rose); background: var(--blush); }
+  .qty-num { font-size: 15px; font-weight: 500; min-width: 20px; text-align: center; }
+  .remove-item { color: var(--bark-light); background: none; border: none; cursor: pointer; font-size: 18px; }
+  .cart-footer {
+    padding: 20px 28px 32px;
+    border-top: 1px solid rgba(61,46,40,.1);
+  }
+  .cart-total {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 20px;
+  }
+  .cart-total-label { font-size: 14px; color: var(--bark-light); }
+  .cart-total-price {
+    font-family: var(--font-display); font-size: 28px;
+    font-weight: 300; color: var(--bark);
+  }
+  .checkout-btn {
+    width: 100%; background: var(--rose); color: #fff; border: none;
+    padding: 16px; border-radius: 40px; font-family: var(--font-body);
+    font-size: 15px; font-weight: 500; cursor: pointer; letter-spacing: .02em;
+    transition: background .2s, transform .15s;
+  }
+  .checkout-btn:hover { background: var(--rose-dark); transform: translateY(-2px); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--bark); color: var(--cream); padding: 14px 28px;
+    border-radius: 40px; font-size: 14px; font-weight: 400;
+    box-shadow: 0 12px 40px rgba(61,46,40,.25);
+    transition: transform .4s cubic-bezier(.22,1,.36,1); z-index: 500;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 900px) {
+    nav { padding: 0 24px; }
+    .nav-links { display: none; }
+    section { padding: 64px 24px; }
+    .hero { grid-template-columns: 1fr; min-height: auto; }
+    .hero-text { padding: 100px 24px 40px; }
+    .hero-title { font-size: 48px; }
+    .hero-visual { display: none; }
+    .cat-grid { grid-template-columns: 1fr 1fr; }
+    .banner { grid-template-columns: 1fr; margin: 0 24px 64px; padding: 48px 32px; }
+    .banner-visual { display: none; }
+    .testimonial-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .banner-title { font-size: 32px; }
+    .cart-panel { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Petal <span>&</span> Bloom</a>
+  <ul class="nav-links">
+    <li><a href="#products">Shop</a></li>
+    <li><a href="#categories">Categories</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="cart-btn" onclick="toggleCart()">
+      🛒 Cart <span class="cart-count" id="cart-count">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" style="padding: 0;">
+  <div class="hero-text">
+    <p class="hero-eyebrow">✦ Fresh from the garden</p>
+    <h1 class="hero-title">Where every<br><em>bloom tells</em><br>a story</h1>
+    <p class="hero-sub">Handpicked, artfully arranged bouquets for every moment — from intimate gestures to grand celebrations.</p>
+    <div class="hero-btns">
+      <a href="#products" class="btn-primary">Shop Now</a>
+      <a href="#categories" class="btn-outline">Explore Collections</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-flower-grid">
+      <div class="flower-card-mini"><div class="flower-emoji-bg fcard-1">🌹<span class="fcard-label">Roses</span></div></div>
+      <div class="flower-card-mini"><div class="flower-emoji-bg fcard-2">💐<span class="fcard-label">Bouquets</span></div></div>
+      <div class="flower-card-mini"><div class="flower-emoji-bg fcard-3">🌸<span class="fcard-label">Sakura</span></div></div>
+      <div class="flower-card-mini"><div class="flower-emoji-bg fcard-4">🌻<span class="fcard-label">Sunflowers</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-strip">
+  <div class="marquee-inner">
+    <span>Same-day delivery</span><span>✦</span>
+    <span>Custom arrangements</span><span>✦</span>
+    <span>100% fresh guarantee</span><span>✦</span>
+    <span>Free delivery over ₹999</span><span>✦</span>
+    <span>Seasonal collections</span><span>✦</span>
+    <span>Wedding & events</span><span>✦</span>
+    <span>Same-day delivery</span><span>✦</span>
+    <span>Custom arrangements</span><span>✦</span>
+    <span>100% fresh guarantee</span><span>✦</span>
+    <span>Free delivery over ₹999</span><span>✦</span>
+    <span>Seasonal collections</span><span>✦</span>
+    <span>Wedding & events</span><span>✦</span>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="categories" id="categories">
+  <p class="section-label">Browse by type</p>
+  <h2 class="section-title">Our <em>Collections</em></h2>
+  <div class="cat-grid">
+    <a href="#products" class="cat-card cat-1" onclick="filterProducts('Roses')">
+      <span class="cat-icon">🌹</span>
+      <div class="cat-name">Roses</div>
+      <div class="cat-count">12 varieties</div>
+    </a>
+    <a href="#products" class="cat-card cat-2" onclick="filterProducts('Bouquets')">
+      <span class="cat-icon">💐</span>
+      <div class="cat-name">Bouquets</div>
+      <div class="cat-count">24 arrangements</div>
+    </a>
+    <a href="#products" class="cat-card cat-3" onclick="filterProducts('Exotic')">
+      <span class="cat-icon">🌸</span>
+      <div class="cat-name">Exotic Blooms</div>
+      <div class="cat-count">8 rare finds</div>
+    </a>
+    <a href="#products" class="cat-card cat-4" onclick="filterProducts('Seasonal')">
+      <span class="cat-icon">🌻</span>
+      <div class="cat-name">Seasonal</div>
+      <div class="cat-count">16 picks</div>
+    </a>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products">
+  <p class="section-label">Hand-selected for you</p>
+  <h2 class="section-title">Featured <em>Flowers</em></h2>
+  <div class="products-grid" id="products-grid"></div>
+</section>
+
+<!-- PROMO BANNER -->
+<div class="banner">
+  <div>
+    <p class="banner-tag">Special offer</p>
+    <h2 class="banner-title">20% off your first<br>subscription box</h2>
+    <p class="banner-sub">Get fresh blooms delivered weekly or monthly — curated by our florists, delivered to your door.</p>
+    <button class="btn-white">Start subscribing</button>
+  </div>
+  <div class="banner-visual">
+    <div class="banner-flower">🌷</div>
+    <div class="banner-flower" style="margin-top: 32px;">🌼</div>
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <p class="section-label">What our customers say</p>
+  <h2 class="section-title">Loved by <em>thousands</em></h2>
+  <div class="testimonial-grid">
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"The roses arrived absolutely perfect — still fresh three days later. The packaging was stunning too."</p>
+      <div class="reviewer">
+        <div class="reviewer-avatar">🌸</div>
+        <div><div class="reviewer-name">Priya R.</div><div class="reviewer-location">Chennai, TN</div></div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"Ordered a custom bouquet for my wedding anniversary. It exceeded all my expectations — pure magic."</p>
+      <div class="reviewer">
+        <div class="reviewer-avatar">💐</div>
+        <div><div class="reviewer-name">Arjun M.</div><div class="reviewer-location">Bangalore, KA</div></div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"Same-day delivery saved me! My mother loved her birthday flowers. Will definitely order again."</p>
+      <div class="reviewer">
+        <div class="reviewer-avatar">🌺</div>
+        <div><div class="reviewer-name">Deepa S.</div><div class="reviewer-location">Mumbai, MH</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="nav-logo">Petal <span style="color:var(--rose)">&</span> Bloom</a>
+      <p>Bringing nature's finest blooms to your doorstep, with love and care in every arrangement.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Shop</h4>
+      <ul>
+        <li><a href="#">Roses</a></li>
+        <li><a href="#">Bouquets</a></li>
+        <li><a href="#">Exotic Blooms</a></li>
+        <li><a href="#">Seasonal</a></li>
+        <li><a href="#">Subscriptions</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Help</h4>
+      <ul>
+        <li><a href="#">FAQs</a></li>
+        <li><a href="#">Delivery Info</a></li>
+        <li><a href="#">Care Guide</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="#">Track Order</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="#">📍 Chennai, Tamil Nadu</a></li>
+        <li><a href="#">📞 +91 98400 00000</a></li>
+        <li><a href="#">✉ hello@petalbloom.in</a></li>
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">WhatsApp</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Petal & Bloom. All rights reserved.</span>
+    <span>Made with 🌹 in Chennai</span>
+  </div>
+</footer>
+
+<!-- CART -->
+<div class="cart-overlay" id="cart-overlay" onclick="toggleCart()"></div>
+<div class="cart-panel" id="cart-panel">
+  <div class="cart-header">
+    <span class="cart-title">Your Basket</span>
+    <button class="close-btn" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cart-items">
+    <div class="cart-empty">
+      <div class="empty-icon">🌷</div>
+      <p>Your basket is empty.<br>Add some beautiful blooms!</p>
+    </div>
+  </div>
+  <div class="cart-footer" id="cart-footer" style="display:none">
+    <div class="cart-total">
+      <span class="cart-total-label">Total</span>
+      <span class="cart-total-price" id="cart-total">₹0</span>
+    </div>
+    <button class="checkout-btn">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">🌸 Added to your basket!</div>
+
+<script>
+const products = [
+  { id:1, name:'Red Rose Bouquet', desc:'12 premium long-stem red roses', price:799, emoji:'🌹', bg:'#fff0eb', badge:'Best seller', category:'Roses' },
+  { id:2, name:'Spring Medley', desc:'Mixed seasonal blooms, cheerful & bright', price:649, emoji:'💐', bg:'#e8f3e4', badge:null, category:'Bouquets' },
+  { id:3, name:'Cherry Blossom', desc:'Delicate pink sakura arrangement', price:1199, emoji:'🌸', bg:'#ede8f5', badge:'New', category:'Exotic' },
+  { id:4, name:'Sunflower Bundle', desc:'7 vibrant sunflowers, full of joy', price:549, emoji:'🌻', bg:'#fef4e0', badge:null, category:'Seasonal' },
+  { id:5, name:'White Lily Luxury', desc:'Elegant white lilies, garden-fresh', price:999, emoji:'🌼', bg:'#f0f5e8', badge:'Premium', category:'Exotic' },
+  { id:6, name:'Pink Tulip Collection', desc:'Soft pink tulips in a sleek wrap', price:749, emoji:'🌷', bg:'#fce8f0', badge:null, category:'Seasonal' },
+  { id:7, name:'Lavender Dream', desc:'Fragrant lavender stems, calming scent', price:699, emoji:'💜', bg:'#ede8f5', badge:null, category:'Exotic' },
+  { id:8, name:'Wildflower Bunch', desc:'Handpicked wildflowers, rustic charm', price:449, emoji:'🌺', bg:'#fff0eb', badge:'New', category:'Seasonal' },
+];
+
+let cart = {};
+let activeFilter = null;
+
+function renderProducts(filter) {
+  const grid = document.getElementById('products-grid');
+  const filtered = filter ? products.filter(p => p.category === filter) : products;
+  grid.innerHTML = filtered.map(p => `
+    <div class="product-card">
+      <div class="product-image" style="background:${p.bg}">
+        ${p.badge ? `<span class="product-badge">${p.badge}</span>` : ''}
+        <button class="wishlist-btn">♡</button>
+        <span style="font-size:80px">${p.emoji}</span>
+      </div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-desc">${p.desc}</div>
+        <div class="product-footer">
+          <span class="product-price">₹${p.price}</span>
+          <button class="add-btn" onclick="addToCart(${p.id})">+ Add</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  document.querySelectorAll('.wishlist-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      this.textContent = this.textContent === '♡' ? '♥' : '♡';
+      this.style.color = this.textContent === '♥' ? '#c9756a' : '';
+    });
+  });
+}
+
+function filterProducts(cat) {
+  activeFilter = cat;
+  renderProducts(cat);
+  setTimeout(() => document.getElementById('products').scrollIntoView({behavior:'smooth'}), 100);
+}
+
+function addToCart(id) {
+  const p = products.find(x => x.id === id);
+  if (!cart[id]) cart[id] = { ...p, qty: 0 };
+  cart[id].qty++;
+  updateCart();
+  showToast(`${p.emoji} ${p.name} added!`);
+}
+
+function updateCart() {
+  const count = Object.values(cart).reduce((s, i) => s + i.qty, 0);
+  document.getElementById('cart-count').textContent = count;
+
+  const total = Object.values(cart).reduce((s, i) => s + i.price * i.qty, 0);
+  document.getElementById('cart-total').textContent = `₹${total.toLocaleString('en-IN')}`;
+
+  const items = Object.values(cart).filter(i => i.qty > 0);
+  const footer = document.getElementById('cart-footer');
+  const container = document.getElementById('cart-items');
+
+  if (items.length === 0) {
+    footer.style.display = 'none';
+    container.innerHTML = `<div class="cart-empty"><div class="empty-icon">🌷</div><p>Your basket is empty.<br>Add some beautiful blooms!</p></div>`;
+    return;
+  }
+
+  footer.style.display = 'block';
+  container.innerHTML = items.map(i => `
+    <div class="cart-item">
+      <div class="cart-item-icon">${i.emoji}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${i.name}</div>
+        <div class="cart-item-price">₹${(i.price * i.qty).toLocaleString('en-IN')}</div>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="changeQty(${i.id}, -1)">−</button>
+          <span class="qty-num">${i.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${i.id}, 1)">+</button>
+        </div>
+      </div>
+      <button class="remove-item" onclick="removeItem(${i.id})">✕</button>
+    </div>
+  `).join('');
+}
+
+function changeQty(id, delta) {
+  if (!cart[id]) return;
+  cart[id].qty = Math.max(0, cart[id].qty + delta);
+  if (cart[id].qty === 0) delete cart[id];
+  updateCart();
+}
+
+function removeItem(id) {
+  delete cart[id];
+  updateCart();
+}
+
+function toggleCart() {
+  document.getElementById('cart-panel').classList.toggle('open');
+  document.getElementById('cart-overlay').classList.toggle('open');
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerHTML = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+renderProducts();
+</script>
+</body>
+</html>
